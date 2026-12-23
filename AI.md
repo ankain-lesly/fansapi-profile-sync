@@ -27,6 +27,14 @@ This document tracks AI tools used during the FansAPI Laravel 13 profile-sync ta
   - Implemented `config/fansapi.php`, streaming byte-capped `OnlyFansHttpProfileSource`, `ProfilePayloadNormalizer`, `NormalizedProfilePayload`, `InvalidProfilePayloadException`, `SyncProfileAction`, `ScheduleProfileRefreshAction`, `FetchProfileCommand`, and `ScheduleProfileRefreshesCommand`.
   - Verified `Phase2DataProtectionTest` covering all 14 rows of the Phase 2 Test Matrix (`php artisan test`: `18 passed, 145 assertions` in `0.74s`; `./vendor/bin/pint --test`: `PASS`, 54 files).
   - Verified `php artisan fansapi:fetch madison420ivy --source=fixture --fixture=new_format_valid` (`likes = 121000, revision = 11, next_refresh_at = +24h, Peak RAM = 30 MB`) and live `php artisan fansapi:fetch madison420ivy --source=http` (returned `HTTP 400` without OnlyFans signed headers, safely preserved stored `likes = 121000, revision = 11`, `Peak RAM = 34 MB`).
+- **Phase 3 verified (Queue Recovery, Retries & Account Isolation — 15% Weight):**
+  - Implemented `IsolateAccountRateLimits` middleware (per-account 429 cooldown + concurrency slot cap), `WithoutOverlapping` (`expireAfter=45s`), and differentiated retry policies in `RefreshProfileJob` (`429` jittered backoff + cap, `5xx`/timeout bounded backoff + cap, permanent `4xx`/malformed fail-fast).
+  - Verified `Phase3QueueResilienceTest` covering all 6 Phase 3 Test Matrix rows (`php artisan test`: `24 passed, 195 assertions` in `0.88s`; `./vendor/bin/pint --test`: `PASS`, 56 files).
+  - Ran live Redis + Horizon "After" 2-account workload (`fansapi:workload --scenario=incident --mode=fixed --fresh` → Horizon → `--report`):
+    - Total attempts: `7` | Claimed successes: `5` | Valid HTTP 200 refreshes: `5` (zero false successes) | Retried: `2` | Attempts/valid refresh: `1.4` (down from `3.2` in legacy).
+    - Isolation: All 4 `account-healthy` profiles completed within `~1s` of Horizon starting (`12:58:20–12:58:21`) while `account-burst` remained isolated in cooldown/retry through `12:58:24`.
+    - Stored DB state: `account-burst/madison420ivy` updated cleanly to `likes = 121000, revision = 11` and preserved across `429`/`500` attempts.
+  - Worker crash-replay test verified DB-level idempotency when the same job (and an older revision) is replayed after a DB write before Redis ACK.
 
 ---
 
@@ -35,10 +43,11 @@ This document tracks AI tools used during the FansAPI Laravel 13 profile-sync ta
 - *Composer dependency lock under PHP 8.3.6:* Initial `composer require` failed because locked `nunomaduro/collision` resolved `symfony/console v8.2.2` (requiring PHP >= 8.4.1); re-ran with `-W` so Composer resolved PHP 8.3-compatible Symfony packages cleanly.
 - *Redis `dump.rdb` artifact:* `redis-server` initially wrote `dump.rdb` into the repo root; added `dump.rdb` to `.gitignore` and removed it from git history.
 - *Phase 2 test subtleties caught by PHPUnit:* (1) Using `null`/`true` as PHP associative array keys coerced `true` to `1` and collided `null` with `''`—replaced with explicit tuple lists; (2) `Http::fake([url => Http::response(...)])` reuses a single PSR-7 stream instance after `$stream->close()`—wrapped in a closure `static fn () => Http::response(...)`.
+- *Phase 3 healthy-account self-overlap:* Initially dispatched 4 incident jobs to the exact same `healthy_creator` profile, causing `WithoutOverlapping(releaseAfter=2)` to artificially delay the healthy account by `10s`; updated the incident workload to use 4 distinct healthy profiles (`healthy_creator_1..4`), revealing true isolation (`~1s` completion after Horizon start).
 
 ---
 
 ## 4. What Has Not Been Verified Yet
 - Authenticated live `onlyfans.com/api2/v2/users/madison420ivy` HTTP 200 fetch (live endpoint returns `HTTP 400` without signed OnlyFans `app-token`/`sign`/`time`/`x-bc` headers; live HTTP error preservation and `Http::fake()` full OnlyFans JSON parsing are both verified).
-- Differentiated 429/5xx/4xx retry policies, 2-account noisy-neighbor isolation under Horizon, and worker crash replay tests (planned for Phase 3).
-- Real-world 50M jobs/day production load (local workload is a small deterministic test only; scaling limits are analytical).
+- Real OS-level worker crash (`SIGKILL` mid-DB-commit, Redis failover/AOF loss, or distributed lock expiry races under clock skew): the local crash-replay test proves DB idempotency and safe at-least-once delivery, not kernel/Redis crash semantics.
+- Real-world 50M jobs/day production load (local workload is a small deterministic test only; scaling limits are analytical and will be documented in Phase 4).

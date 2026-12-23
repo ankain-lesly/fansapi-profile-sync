@@ -16,9 +16,11 @@ final class SummarizeWorkloadAction
      *     total_attempts: int,
      *     claimed_successes: int,
      *     valid_refreshes: int,
+     *     retried_attempts: int,
+     *     failed_attempts: int,
      *     attempts_per_successful_refresh: ?float,
      *     oldest_waiting_job_age_ms: int,
-     *     per_account: array<string, array{attempts: int, claimed_successes: int, valid_refreshes: int, oldest_waiting_job_age_ms: int}>,
+     *     per_account: array<string, array{attempts: int, claimed_successes: int, valid_refreshes: int, retried: int, failed: int, oldest_waiting_job_age_ms: int}>,
      *     profiles: list<array{account: string, handle: string, likes: ?int, revision: ?int, last_succeeded_at: ?string, last_failed_at: ?string, last_error_code: ?string}>
      * }
      */
@@ -32,6 +34,8 @@ final class SummarizeWorkloadAction
 
         $totalAttempts = $attempts->count();
         $claimedSuccesses = $attempts->where('status', 'succeeded')->count();
+        $retriedAttempts = $attempts->where('status', 'retried')->count();
+        $failedAttempts = $attempts->where('status', 'failed')->count();
 
         // A valid refresh requires HTTP 200 AND status=succeeded (not a 429/500 falsely marked succeeded).
         $validRefreshes = $attempts->filter(
@@ -52,6 +56,8 @@ final class SummarizeWorkloadAction
                 'valid_refreshes' => $group->filter(
                     static fn (SyncAttempt $a): bool => $a->status === 'succeeded' && $a->http_status === 200
                 )->count(),
+                'retried' => $group->where('status', 'retried')->count(),
+                'failed' => $group->where('status', 'failed')->count(),
                 'oldest_waiting_job_age_ms' => $this->maxWaitMs($group),
             ];
         }
@@ -76,6 +82,8 @@ final class SummarizeWorkloadAction
             'total_attempts' => $totalAttempts,
             'claimed_successes' => $claimedSuccesses,
             'valid_refreshes' => $validRefreshes,
+            'retried_attempts' => $retriedAttempts,
+            'failed_attempts' => $failedAttempts,
             'attempts_per_successful_refresh' => $attemptsPerSuccess,
             'oldest_waiting_job_age_ms' => $oldestWaitingMs,
             'per_account' => $perAccount,

@@ -116,27 +116,27 @@
 - Worker dying after a database write and before acknowledging the job.
 
 **Deliverables:**
-- [ ] Differentiated handling with retry limits for:
-  - [ ] `HTTP 429` without `Retry-After` (randomized jitter backoff + retry cap)
-  - [ ] Timeouts and temporary `5xx` errors (bounded backoff + retry cap)
-  - [ ] Permanent `4xx` / malformed failures (fail fast, no blind retries)
-- [ ] Configured and documented relationship between worker timeout, job timeout, and Redis `retry_after`, plus duplicate-processing prevention for long-running attempts.
-- [ ] Repeatable 2-account workload with small, recorded job counts and delays:
-  - [ ] Account A bursts into `429` rate limits.
-  - [ ] Account B continuously receives valid responses.
-- [ ] Proof of isolation: Account B continues refreshing while Account A is rate-limited, and Account A recovers when the rate limit clears.
-- [ ] Worker crash-replay test: replay a job after its database write and document what the local test proves vs. does not prove about a real worker crash.
+- [x] Differentiated handling with retry limits for:
+  - [x] `HTTP 429` without `Retry-After` (randomized jitter backoff + retry cap)
+  - [x] Timeouts and temporary `5xx` errors (bounded backoff + retry cap)
+  - [x] Permanent `4xx` / malformed failures (fail fast, no blind retries)
+- [x] Configured and documented relationship between worker timeout, job timeout, and Redis `retry_after`, plus duplicate-processing prevention for long-running attempts.
+- [x] Repeatable 2-account workload with small, recorded job counts and delays:
+  - [x] Account A bursts into `429` rate limits.
+  - [x] Account B continuously receives valid responses.
+- [x] Proof of isolation: Account B continues refreshing while Account A is rate-limited, and Account A recovers when the rate limit clears.
+- [x] Worker crash-replay test: replay a job after its database write and document what the local test proves vs. does not prove about a real worker crash.
 
 **Phase 3 Test Matrix:**
 
 | Case | Scenario | Expected Result | Checked |
 | --- | --- | --- | :---: |
-| 429 randomized backoff | `429` without `Retry-After` | Retried with randomized delay; stops at retry cap | [ ] |
-| 5xx / timeout handling | `500` empty body or timeout | Bounded retries; valid data untouched | [ ] |
-| Permanent failure | Malformed / permanent `4xx` | Fails without exhausting retry loop; valid data untouched | [ ] |
-| Account isolation | Account A bursts `429`; Account B healthy | Account B completes refreshes without starvation | [ ] |
-| Rate-limit recovery | Account A `429` clears | Account A resumes and completes valid refreshes | [ ] |
-| Crash replay | Replay job after DB write before ACK | Idempotent DB state; no duplicate/corrupted data | [ ] |
+| 429 randomized backoff | `429` without `Retry-After` | Retried with randomized delay; stops at retry cap | [x] |
+| 5xx / timeout handling | `500` empty body or timeout | Bounded retries; valid data untouched | [x] |
+| Permanent failure | Malformed / permanent `4xx` | Fails without exhausting retry loop; valid data untouched | [x] |
+| Account isolation | Account A bursts `429`; Account B healthy | Account B completes refreshes without starvation | [x] |
+| Rate-limit recovery | Account A `429` clears | Account A resumes and completes valid refreshes | [x] |
+| Crash replay | Replay job after DB write before ACK | Idempotent DB state; no duplicate/corrupted data | [x] |
 
 ---
 

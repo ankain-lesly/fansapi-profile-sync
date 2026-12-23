@@ -80,7 +80,7 @@ class Phase1IncidentReproductionTest extends TestCase
 
         // Execute two representative jobs directly to verify SummarizeWorkloadAction output.
         $burstProfile = Profile::where('handle', 'madison420ivy')->firstOrFail();
-        $healthyProfile = Profile::where('handle', 'healthy_creator')->firstOrFail();
+        $healthyProfile = Profile::where('handle', 'healthy_creator_1')->firstOrFail();
 
         /** @var LegacyBrokenSyncProfileAction $legacy */
         $legacy = $this->app->make(LegacyBrokenSyncProfileAction::class);

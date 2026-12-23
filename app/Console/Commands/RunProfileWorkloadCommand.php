@@ -114,20 +114,6 @@ class RunProfileWorkloadCommand extends Command
             ]
         );
 
-        $healthyProfile = Profile::updateOrCreate(
-            ['account_id' => $healthyAccount->id, 'handle' => 'healthy_creator'],
-            [
-                'display_name' => 'Healthy Creator',
-                'likes' => 120000,
-                'revision' => 10,
-                'last_attempted_at' => null,
-                'last_succeeded_at' => now()->subDay(),
-                'last_failed_at' => null,
-                'last_error_code' => null,
-                'last_error_message' => null,
-            ]
-        );
-
         $enqueuedAt = now()->toIso8601String();
 
         // Account A bursts 10x HTTP 429, 1x new_format_valid, 1x HTTP 500 empty body.
@@ -146,8 +132,23 @@ class RunProfileWorkloadCommand extends Command
             );
         }
 
-        // Account B queues 4 healthy valid refreshes behind the burst.
-        for ($i = 0; $i < 4; $i++) {
+        // Account B queues 4 distinct healthy profiles behind the burst.
+        for ($i = 1; $i <= 4; $i++) {
+            $healthyProfile = Profile::updateOrCreate(
+                ['account_id' => $healthyAccount->id, 'handle' => "healthy_creator_{$i}"],
+                [
+                    'display_name' => "Healthy Creator {$i}",
+                    'likes' => 120000,
+                    'revision' => 10,
+                    'last_attempted_at' => null,
+                    'last_succeeded_at' => now()->subDay(),
+                    'last_failed_at' => null,
+                    'last_error_code' => null,
+                    'last_error_message' => null,
+                    'refresh_queued_at' => null,
+                ]
+            );
+
             RefreshProfileJob::dispatch(
                 profileId: $healthyProfile->id,
                 mode: $mode,
@@ -172,6 +173,8 @@ class RunProfileWorkloadCommand extends Command
                 ['Total Attempts', (string) $summary['total_attempts']],
                 ['Claimed Successes (Completed Jobs)', (string) $summary['claimed_successes']],
                 ['Valid Refreshes (HTTP 200)', (string) $summary['valid_refreshes']],
+                ['Retried Attempts', (string) $summary['retried_attempts']],
+                ['Failed Attempts', (string) $summary['failed_attempts']],
                 ['Attempts / Valid Refresh', $summary['attempts_per_successful_refresh'] !== null ? (string) $summary['attempts_per_successful_refresh'] : 'n/a'],
                 ['Oldest Waiting Job Age (ms)', (string) $summary['oldest_waiting_job_age_ms']],
             ]
@@ -185,12 +188,14 @@ class RunProfileWorkloadCommand extends Command
                     (string) $stats['attempts'],
                     (string) $stats['claimed_successes'],
                     (string) $stats['valid_refreshes'],
+                    (string) $stats['retried'],
+                    (string) $stats['failed'],
                     (string) $stats['oldest_waiting_job_age_ms'],
                 ];
             }
 
             $this->table(
-                ['Account', 'Attempts', 'Claimed Success', 'Valid Refreshes', 'Oldest Wait (ms)'],
+                ['Account', 'Attempts', 'Claimed Success', 'Valid Refreshes', 'Retried', 'Failed', 'Oldest Wait (ms)'],
                 $rows
             );
         }
