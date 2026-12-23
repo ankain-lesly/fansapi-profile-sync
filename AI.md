@@ -17,6 +17,12 @@ This document tracks AI tools used during the FansAPI Laravel 13 profile-sync ta
   - Ran `php artisan migrate --force` cleanly for `accounts`, `profiles` (unique `(account_id, handle)`), and `sync_attempts`.
   - Verified end-to-end Redis + Horizon execution: dispatched `php artisan fansapi:workload --count=1`, ran `php artisan horizon`, confirmed `SyncAttempt` persisted (`status=succeeded, http_status=200, attempt_number=1`).
   - Verified `php artisan test` (`6 passed, 28 assertions`) and `./vendor/bin/pint --test` (`PASS`, 41 files).
+- **Phase 1 verified ("Before" Baseline):**
+  - Implemented `LegacyBrokenSyncProfileAction` and `SummarizeWorkloadAction`, wired `RefreshProfileJob` (`--mode=legacy`) and `fansapi:workload --scenario=incident --report`.
+  - Verified `Phase1IncidentReproductionTest` (`php artisan test`: `9 passed, 51 assertions`; `./vendor/bin/pint --test`: `PASS`, 44 files) proving `new_format_valid` (`profile.likes: 121000`, `revision: 11`), `http_429_no_retry_after`, and `http_500_empty_body` all corrupt stored `likes: 120000` to `0` while falsely setting `last_succeeded_at`.
+  - Ran live 2-account incident workload on Redis + Horizon (`12` burst jobs for `account-burst` + `4` valid jobs for `account-healthy`):
+    - Total attempts: `16` | Claimed successes (completed jobs): `16` | Valid HTTP 200 refreshes: `5` | Attempts/valid refresh: `3.2` | Oldest waiting job age: `4000 ms` (both accounts delayed).
+    - Stored DB state: `account-burst/madison420ivy` corrupted to `likes = 0, revision = 11, last_failed_at = null` despite workers reporting 16/16 completed jobs.
 
 ---
 
@@ -27,7 +33,6 @@ This document tracks AI tools used during the FansAPI Laravel 13 profile-sync ta
 ---
 
 ## 4. What Has Not Been Verified Yet
-- Incident reproduction with the broken legacy handler and "Before" workload metrics (planned for Phase 1).
 - Live HTTP retrieval against `onlyfans.com/madison420ivy` and RAM usage profiling (planned for Phase 2).
 - Dual-format validation, revision monotonicity, 24h/72h cadence scheduling, 2-account rate-limit isolation, and worker crash replay tests (planned for Phases 2 & 3).
 - Real-world 50M jobs/day production load (local workload is a small deterministic test only; scaling limits are analytical).

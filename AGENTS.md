@@ -22,7 +22,7 @@ Build a clean, minimal, production-minded **Laravel 13** OnlyFans profile-sync s
    - `.agents/skills/fansapi-profile-retrieval/SKILL.md`
 4. **Verify before checking off:** Never check `[x]` in `docs/plan.md` until automated tests (`php artisan test`) and/or recorded workload evidence confirm the deliverable.
 5. **Maintain `AI.md`:** Log tools used, verified outputs, any caught AI mistakes, and what remains unverified at the end of each phase.
-6. **Commit per verified phase:** After tests/Pint pass, `docs/plan.md` is updated, and `AI.md` is logged, make a clean `git commit` for the completed phase before planning the next phase.
+6. **Justify & confirm before commit:** Include a concise justification summary at the end of each phase plan and phase completion report, and **never run `git commit` until the user explicitly confirms**.
 
 ## Workspace Rules
 - `.agents/rules/architecture-and-structure.md` — Enforces directory boundaries, contracts, and YAGNI discipline.

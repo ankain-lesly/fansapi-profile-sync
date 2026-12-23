@@ -43,19 +43,19 @@
 - Incident occurred with no recent application deployment.
 
 **Deliverables:**
-- [ ] Implement the broken baseline handler (reads top-level `likes`, defaults missing value to `0`, marks every response as a successful refresh).
-- [ ] Write and run failing reproduction test(s) demonstrating:
-  - [ ] New format (`profile.likes: 121000`, `revision: 11`) corrupting valid stored `likes: 120000` to `0`.
-  - [ ] `HTTP 429` (no `Retry-After`) and `HTTP 500` (empty body) corrupting data or falsely counting as successful refreshes.
-- [ ] Run the repeatable 2-account workload in broken mode and record baseline metrics:
-  - [ ] Successful refreshes
-  - [ ] Attempts per successful refresh
-  - [ ] Age of oldest waiting job
-  - [ ] Resulting stored database state
+- [x] Implement the broken baseline handler (reads top-level `likes`, defaults missing value to `0`, marks every response as a successful refresh).
+- [x] Write and run failing reproduction test(s) demonstrating:
+  - [x] New format (`profile.likes: 121000`, `revision: 11`) corrupting valid stored `likes: 120000` to `0`.
+  - [x] `HTTP 429` (no `Retry-After`) and `HTTP 500` (empty body) corrupting data or falsely counting as successful refreshes.
+- [x] Run the repeatable 2-account workload in broken mode and record baseline metrics:
+  - [x] Successful refreshes
+  - [x] Attempts per successful refresh
+  - [x] Age of oldest waiting job
+  - [x] Resulting stored database state
 
 **Success Criteria:**
-- [ ] Failing reproduction test output and "Before" metrics are captured and verifiable on demand.
-- [ ] Evidence proves a completed queue job is not proof of a valid profile refresh.
+- [x] Failing reproduction test output and "Before" metrics are captured and verifiable on demand.
+- [x] Evidence proves a completed queue job is not proof of a valid profile refresh.
 
 ---
 

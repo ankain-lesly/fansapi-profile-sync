@@ -15,12 +15,13 @@ description: Enforces independent per-phase planning and keeps docs/plan.md clea
 ## 2. Independent Per-Phase Planning
 Before implementing any phase from `docs/plan.md`:
 1. Select **one phase** at a time in order (Phase 0 → Phase 5).
-2. Draft a focused phase implementation plan detailing only that phase's concrete files, technical design, edge cases, and verification commands.
+2. Draft a focused phase implementation plan detailing only that phase's concrete files, technical design, edge cases, verification commands, and a **concise Justification Summary** at the end of the plan explaining why every model, directory/file, and test is strictly necessary and keeps the codebase optimized.
 3. Get user confirmation on the phase plan before modifying application code.
 4. Load the relevant `.agents/skills/` before writing code for that phase.
 
-## 3. Verification-Gated Checklist Updates & Phase Commits
+## 3. Verification-Gated Checklist Updates, Justification & Phase Commits
 - Never mark a `[ ]` item `[x]` in `docs/plan.md` based on assumptions or code inspection alone.
 - Every checked item must be backed by a passing PHPUnit test, a verified CLI/Horizon run, or recorded metric output.
 - At the end of each phase, update `AI.md` with what was verified, any mistakes caught, and what remains unverified.
-- **Mandatory Phase Commit:** Once a phase is tested, verified, checked off in `docs/plan.md`, and logged in `AI.md`, create a clean `git commit` for that phase (e.g. `phase-0: ...`) **before** starting to plan the next phase.
+- **Per-Phase Justification Report:** At the end of every phase, present a brief justification of the data models, new directories/files, tests, and overall codebase optimization.
+- **Confirm Before Commit:** Never run `git commit` automatically. Always ask for explicit user confirmation after presenting verification results and justification before committing the phase (e.g. `phase-1: ...`) and moving to the next phase.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Actions\LegacyBrokenSyncProfileAction;
 use App\Clients\ProfileSource;
 use App\Models\Profile;
 use App\Models\SyncAttempt;
@@ -25,19 +26,35 @@ class RefreshProfileJob implements ShouldQueue
         public readonly string $mode = 'fixed',
         public readonly ?string $fixture = null,
         public readonly ?string $enqueuedAt = null,
+        public readonly int $legacyRateLimitStallMicros = 400_000,
     ) {}
 
-    public function handle(ProfileSource $source): void
-    {
+    public function handle(
+        ProfileSource $source,
+        LegacyBrokenSyncProfileAction $legacyAction,
+    ): void {
         $profile = Profile::with('account')->find($this->profileId);
         if ($profile === null || $profile->account === null) {
             return;
         }
 
-        $startedAt = now();
         $attemptNumber = $this->attempts();
         $jobUuid = $this->job?->uuid();
 
+        if ($this->mode === 'legacy') {
+            $legacyAction->execute(
+                profile: $profile,
+                fixture: $this->fixture,
+                jobUuid: $jobUuid,
+                attemptNumber: $attemptNumber,
+                enqueuedAt: $this->enqueuedAt,
+                rateLimitStallMicros: $this->legacyRateLimitStallMicros,
+            );
+
+            return;
+        }
+
+        $startedAt = now();
         $response = $source->fetch(
             accountSlug: $profile->account->slug,
             handle: $profile->handle,
