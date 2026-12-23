@@ -35,6 +35,14 @@ This document tracks AI tools used during the FansAPI Laravel 13 profile-sync ta
     - Isolation: All 4 `account-healthy` profiles completed within `~1s` of Horizon starting (`12:58:20–12:58:21`) while `account-burst` remained isolated in cooldown/retry through `12:58:24`.
     - Stored DB state: `account-burst/madison420ivy` updated cleanly to `likes = 121000, revision = 11` and preserved across `429`/`500` attempts.
   - Worker crash-replay test verified DB-level idempotency when the same job (and an older revision) is replayed after a DB write before Redis ACK.
+- **Phase 4 verified (Observability & 50M Jobs/Day Scaling Analysis — 15% Weight):**
+  - Aligned `IsolateAccountRateLimits` log keys (`account`, `profile`, `job_id`, `attempt`, `delay_seconds`), added `fansapi:workload --compare`, and authored `docs/scaling-50m-analysis.md`.
+  - Verified `Phase4ObservabilityTest` (`php artisan test`: `26 passed, 221 assertions` in `1.00s`; `./vendor/bin/pint --test`: `PASS`, 57 files) proving full failure → cooldown → recovery log correlation and zero leakage of configured secrets (`app_token`, `sign`, `x_bc`, `Set-Cookie`).
+  - Ran warm-Horizon apples-to-apples Before (`legacy`) vs. After (`fixed`) comparison on the exact same 16-job 2-account workload (`fansapi:workload --compare`):
+    - False successes: `11` (`legacy`) → `0` (`fixed`)
+    - Attempts / Valid Refresh: `3.2` (`legacy`) → `1.5` (`fixed`)
+    - Healthy-account oldest waiting job age: `2000 ms` (`legacy`) → `1000 ms` (`fixed`)
+    - Stored DB state: `account-burst/madison420ivy` preserved at `likes = 120000, revision = 10` (vs. corrupted to `0` in `legacy`), with `last_succeeded_at` distinguishable from `last_failed_at`.
 
 ---
 

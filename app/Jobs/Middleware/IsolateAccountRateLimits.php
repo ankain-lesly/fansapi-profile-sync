@@ -30,14 +30,14 @@ final class IsolateAccountRateLimits
             return;
         }
 
-        $accountId = Profile::whereKey($job->profileId)->value('account_id');
-        if (! is_int($accountId) && ! is_numeric($accountId)) {
+        $profile = Profile::with('account')->find($job->profileId);
+        if ($profile === null || $profile->account === null) {
             $next($job);
 
             return;
         }
 
-        $accountId = (int) $accountId;
+        $accountId = (int) $profile->account_id;
         $minJitter = max(1, (int) config('fansapi.queue.jitter_min_seconds', 1));
         $maxJitter = max($minJitter, (int) config('fansapi.queue.jitter_max_seconds', 3));
 
@@ -46,10 +46,10 @@ final class IsolateAccountRateLimits
             $delay = random_int($minJitter, $maxJitter);
 
             Log::info('profile.refresh.account_cooldown_released', [
-                'account_id' => $accountId,
-                'profile_id' => $job->profileId,
+                'account' => $profile->account->slug,
+                'profile' => $profile->handle,
                 'job_id' => $job->job?->uuid(),
-                'attempt' => $job->attempts(),
+                'attempt' => max(1, $job->attempts()),
                 'delay_seconds' => $delay,
             ]);
 
@@ -64,6 +64,15 @@ final class IsolateAccountRateLimits
 
         if (! $lock->get()) {
             $delay = random_int($minJitter, $maxJitter);
+
+            Log::info('profile.refresh.account_slot_released', [
+                'account' => $profile->account->slug,
+                'profile' => $profile->handle,
+                'job_id' => $job->job?->uuid(),
+                'attempt' => max(1, $job->attempts()),
+                'delay_seconds' => $delay,
+            ]);
+
             $job->release($delay);
 
             return;

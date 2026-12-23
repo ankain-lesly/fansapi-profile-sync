@@ -19,12 +19,17 @@ class RunProfileWorkloadCommand extends Command
         {--fixture=old_format_valid : Upstream fixture name for single scenario}
         {--count=1 : Number of jobs to dispatch in single scenario}
         {--report : Display workload metrics report for the selected mode instead of dispatching}
+        {--compare : Display side-by-side Before (legacy) vs After (fixed) workload comparison}
         {--fresh : Clear prior sync attempts for the selected mode before dispatching}';
 
     protected $description = 'Dispatch a repeatable profile refresh workload or report before/after metrics';
 
     public function handle(SummarizeWorkloadAction $summarizeWorkload): int
     {
+        if ((bool) $this->option('compare')) {
+            return $this->renderComparison($summarizeWorkload);
+        }
+
         $mode = (string) $this->option('mode');
         $scenario = (string) $this->option('scenario');
 
@@ -218,6 +223,32 @@ class RunProfileWorkloadCommand extends Command
                 $profileRows
             );
         }
+
+        return self::SUCCESS;
+    }
+
+    private function renderComparison(SummarizeWorkloadAction $summarizeWorkload): int
+    {
+        $before = $summarizeWorkload->execute('legacy');
+        $after = $summarizeWorkload->execute('fixed');
+
+        $beforeHealthyWait = $before['per_account']['account-healthy']['oldest_waiting_job_age_ms'] ?? 0;
+        $afterHealthyWait = $after['per_account']['account-healthy']['oldest_waiting_job_age_ms'] ?? 0;
+
+        $this->info('=== Before (legacy) vs After (fixed) Workload Comparison ===');
+        $this->table(
+            ['Metric', 'Before (legacy)', 'After (fixed)'],
+            [
+                ['Total Attempts', (string) $before['total_attempts'], (string) $after['total_attempts']],
+                ['Claimed Successes (Completed Jobs)', (string) $before['claimed_successes'], (string) $after['claimed_successes']],
+                ['Valid Refreshes (HTTP 200)', (string) $before['valid_refreshes'], (string) $after['valid_refreshes']],
+                ['False Successes (Claimed - Valid)', (string) max(0, $before['claimed_successes'] - $before['valid_refreshes']), (string) max(0, $after['claimed_successes'] - $after['valid_refreshes'])],
+                ['Retried Attempts', (string) $before['retried_attempts'], (string) $after['retried_attempts']],
+                ['Attempts / Valid Refresh', $before['attempts_per_successful_refresh'] !== null ? (string) $before['attempts_per_successful_refresh'] : 'n/a', $after['attempts_per_successful_refresh'] !== null ? (string) $after['attempts_per_successful_refresh'] : 'n/a'],
+                ['Oldest Waiting Job Age — Overall (ms)', (string) $before['oldest_waiting_job_age_ms'], (string) $after['oldest_waiting_job_age_ms']],
+                ['Oldest Waiting Job Age — Healthy Account (ms)', (string) $beforeHealthyWait, (string) $afterHealthyWait],
+            ]
+        );
 
         return self::SUCCESS;
     }

@@ -150,21 +150,21 @@
 - Misleading average throughput (~579 jobs/sec) hiding peak load and bottlenecks.
 
 **Deliverables:**
-- [ ] Secret-free structured logs tracing `account`, `profile`, `job`, and `attempt` through failure and recovery.
-- [ ] Same-workload Before vs. After metrics report:
-  - [ ] Successful refreshes
-  - [ ] Attempts per successful refresh
-  - [ ] Age of oldest waiting job
-  - [ ] Stored database state verification
-- [ ] 50M jobs/day scaling analysis covering:
-  - [ ] Why ~579 jobs/sec average does not capture peak load or required capacity
-  - [ ] Next metrics to measure (peak arrivals, job duration, concurrent work, retry amplification, DB & Redis pressure, upstream limits, largest accounts)
-  - [ ] First likely bottleneck in this solution, evidence to collect, and first change to make
-  - [ ] Explicit disclaimer that the local workload does not prove 50M jobs/day capacity
+- [x] Secret-free structured logs tracing `account`, `profile`, `job`, and `attempt` through failure and recovery.
+- [x] Same-workload Before vs. After metrics report:
+  - [x] Successful refreshes
+  - [x] Attempts per successful refresh
+  - [x] Age of oldest waiting job
+  - [x] Stored database state verification
+- [x] 50M jobs/day scaling analysis covering:
+  - [x] Why ~579 jobs/sec average does not capture peak load or required capacity
+  - [x] Next metrics to measure (peak arrivals, job duration, concurrent work, retry amplification, DB & Redis pressure, upstream limits, largest accounts)
+  - [x] First likely bottleneck in this solution, evidence to collect, and first change to make
+  - [x] Explicit disclaimer that the local workload does not prove 50M jobs/day capacity
 
 **Success Criteria:**
-- [ ] Logs cleanly trace a full failure-to-recovery lifecycle with zero secrets exposed.
-- [ ] Before/After comparison shows measurable recovery in success rate, retry efficiency, oldest waiting job age, and DB integrity.
+- [x] Logs cleanly trace a full failure-to-recovery lifecycle with zero secrets exposed.
+- [x] Before/After comparison shows measurable recovery in success rate, retry efficiency, oldest waiting job age, and DB integrity.
 
 ---
 
