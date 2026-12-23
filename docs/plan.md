@@ -17,18 +17,18 @@
 - Need for deterministic local fixtures before reproducing the upstream incident.
 
 **Deliverables:**
-- [ ] Install and verify Laravel Horizon, Laravel Scout, and Redis connectivity.
-- [ ] Configure database, Scout search indexing, and Horizon queue runtime.
-- [ ] Create deterministic local response fixtures covering:
-  - [ ] Old format (`likes: 120000`, `revision: 10`)
-  - [ ] New format (`profile.likes: 121000`, `revision: 11`)
-  - [ ] `HTTP 429` without `Retry-After` header
-  - [ ] `HTTP 500` with empty body
-  - [ ] Boundary/malformed payloads (`likes: 0`, missing `likes`, negative `likes`, non-numeric `likes`)
-- [ ] Provide a repeatable CLI trigger to enqueue and run profile refresh workloads.
+- [x] Install and verify Laravel Horizon, Laravel Scout, and Redis connectivity.
+- [x] Configure database, Scout search indexing, and Horizon queue runtime.
+- [x] Create deterministic local response fixtures covering:
+  - [x] Old format (`likes: 120000`, `revision: 10`)
+  - [x] New format (`profile.likes: 121000`, `revision: 11`)
+  - [x] `HTTP 429` without `Retry-After` header
+  - [x] `HTTP 500` with empty body
+  - [x] Boundary/malformed payloads (`likes: 0`, missing `likes`, negative `likes`, non-numeric `likes`)
+- [x] Provide a repeatable CLI trigger to enqueue and run profile refresh workloads.
 
 **Success Criteria:**
-- [ ] Application boots cleanly, migrations run, Horizon processes Redis jobs, and baseline test suite passes.
+- [x] Application boots cleanly, migrations run, Horizon processes Redis jobs, and baseline test suite passes.
 
 ---
 
