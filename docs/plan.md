@@ -173,11 +173,11 @@
 **Scope:** Final documentation, clean archive packaging, and readiness for the 30-minute technical review call.
 
 **Deliverables:**
-- [ ] `README.md` containing:
-  - [ ] Setup instructions (including Redis, Horizon, Scout, migrations, tests, and workload command)
-  - [ ] Failure explanation, reproduction evidence, fix summary, before/after results, remaining limits, and time spent
-  - [ ] Production incident plan: first 15 minutes (checks & mitigation), rollout plan, rollback criteria, and recovery verification
-- [ ] `AI.md` finalized with tools used, what was verified, any incorrect suggestions caught, and what remains unverified.
-- [ ] Full test suite (`php artisan test`) and code formatting check (`./vendor/bin/pint --test`) passing cleanly.
-- [ ] `Firstname_Lastname.zip` packaged with source, dependency lockfiles, setup instructions, local response fixtures, regression tests, `README.md`, and `AI.md`.
-- [ ] Ready for 30-minute call: live reproduction of one failure + walkthrough of the fix.
+- [x] `README.md` containing:
+  - [x] Setup instructions (including Redis, Horizon, Scout, migrations, tests, and workload command)
+  - [x] Failure explanation, reproduction evidence, fix summary, before/after results, remaining limits, and time spent
+  - [x] Production incident plan: first 15 minutes (checks & mitigation), rollout plan, rollback criteria, and recovery verification
+- [x] `AI.md` finalized with tools used, what was verified, any incorrect suggestions caught, and what remains unverified.
+- [x] Full test suite (`php artisan test`) and code formatting check (`./vendor/bin/pint --test`) passing cleanly.
+- [x] `Firstname_Lastname.zip` packaged with source, dependency lockfiles, setup instructions, local response fixtures, regression tests, `README.md`, and `AI.md`.
+- [x] Ready for 30-minute call: live reproduction of one failure + walkthrough of the fix.

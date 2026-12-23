@@ -43,6 +43,11 @@ This document tracks AI tools used during the FansAPI Laravel 13 profile-sync ta
     - Attempts / Valid Refresh: `3.2` (`legacy`) → `1.5` (`fixed`)
     - Healthy-account oldest waiting job age: `2000 ms` (`legacy`) → `1000 ms` (`fixed`)
     - Stored DB state: `account-burst/madison420ivy` preserved at `likes = 120000, revision = 10` (vs. corrupted to `0` in `legacy`), with `last_succeeded_at` distinguishable from `last_failed_at`.
+- **Phase 5 verified (Submission Package & Review Preparation):**
+  - Wrote production `README.md` with setup instructions, incident reproduction, fix summary, Before/After warm-Horizon results, crash-replay scope, 50M/day summary, 15-minute production incident plan (triage, rollout, rollback, recovery verification), remaining limits, and time spent.
+  - Added [docs/architecture-justification.md](./docs/architecture-justification.md) documenting the Pragmatic Action-Driven Laravel 13 architecture review, simplification trade-offs, advantages, and rationale.
+  - Verified full test suite (`php artisan test`: `26 passed, 221 assertions`) and style check (`./vendor/bin/pint --test`: `PASS`, 57 files).
+  - Packaged clean submission archive `Ankain_Lesly.zip` (excluding `vendor/`, `.env`, `database.sqlite`, `dump.rdb`, logs, and `.git/`) and uploaded it to Google Drive.
 
 ---
 
