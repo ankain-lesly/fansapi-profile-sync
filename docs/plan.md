@@ -73,35 +73,35 @@
 - Repeatedly scheduling already-pending refresh work.
 
 **Deliverables:**
-- [ ] Working low-RAM full profile retrieval for `onlyfans.com/madison420ivy`.
-- [ ] Dual-format ingestion accepting both top-level `likes` and nested `profile.likes`.
-- [ ] Pre-write validation rejecting missing, negative, and non-numeric `likes`, while accepting explicit numeric `0`.
-- [ ] Failed requests and malformed responses leave last valid profile intact and do not count as successful refreshes.
-- [ ] Duplicate/concurrent job protection preventing duplicate profile records.
-- [ ] Monotonic `revision` guard preventing an older revision arriving late from overwriting newer accepted data.
-- [ ] Separate tracking for last attempt, last successful refresh, and failure details.
-- [ ] Refresh cadence scheduling: `> 100,000` likes every **24 hours**; `<= 100,000` likes (including exact `100,000`) every **72 hours**.
-- [ ] Pending-work deduplication preventing repeated scheduling of already-queued profiles.
-- [ ] Focused regression test suite covering every case in the Phase 2 Test Matrix, run with recorded passing results.
+- [x] Working low-RAM full profile retrieval for `onlyfans.com/madison420ivy`.
+- [x] Dual-format ingestion accepting both top-level `likes` and nested `profile.likes`.
+- [x] Pre-write validation rejecting missing, negative, and non-numeric `likes`, while accepting explicit numeric `0`.
+- [x] Failed requests and malformed responses leave last valid profile intact and do not count as successful refreshes.
+- [x] Duplicate/concurrent job protection preventing duplicate profile records.
+- [x] Monotonic `revision` guard preventing an older revision arriving late from overwriting newer accepted data.
+- [x] Separate tracking for last attempt, last successful refresh, and failure details.
+- [x] Refresh cadence scheduling: `> 100,000` likes every **24 hours**; `<= 100,000` likes (including exact `100,000`) every **72 hours**.
+- [x] Pending-work deduplication preventing repeated scheduling of already-queued profiles.
+- [x] Focused regression test suite covering every case in the Phase 2 Test Matrix, run with recorded passing results.
 
 **Phase 2 Test Matrix:**
 
 | Case | Input / Scenario | Expected Result | Checked |
 | --- | --- | --- | :---: |
-| Live retrieval | Fetch `onlyfans.com/madison420ivy` | Full profile retrieved within low RAM budget | [ ] |
-| Old format valid | `likes: 120000`, `revision: 10` | Stored `likes = 120000`, `revision = 10`, success recorded | [ ] |
-| New format valid | `profile.likes: 121000`, `revision: 11` | Updated to `likes = 121000`, `revision = 11`, success recorded | [ ] |
-| Explicit zero | `likes: 0` (or `profile.likes: 0`) | Accepted as valid `0` | [ ] |
-| Missing `likes` | Field absent or `null` | Rejected; last valid data preserved; failure recorded | [ ] |
-| Negative `likes` | `likes: -5` | Rejected; last valid data preserved; failure recorded | [ ] |
-| Non-numeric `likes` | `likes: "120k"` or `""` | Rejected; last valid data preserved; failure recorded | [ ] |
-| HTTP 429 / 500 empty | Rate limit or empty 500 body | Last valid data preserved; not counted as success | [ ] |
-| Duplicate execution | Concurrent/repeated jobs for same profile | Single profile record; no duplicates | [ ] |
-| Out-of-order revision | `revision: 10` arrives after `revision: 11` | `revision: 11` data (`121000`) preserved | [ ] |
-| Cadence boundary `> 100k` | `likes = 100001` | Scheduled for 24-hour refresh | [ ] |
-| Cadence boundary `= 100k` | `likes = 100000` | Scheduled for 72-hour refresh | [ ] |
-| Cadence boundary `< 100k` | `likes = 99999` | Scheduled for 72-hour refresh | [ ] |
-| Pending deduplication | Scheduler runs while refresh is already pending | No duplicate job enqueued | [ ] |
+| Live retrieval | Fetch `onlyfans.com/madison420ivy` | Full profile retrieved within low RAM budget | [x] |
+| Old format valid | `likes: 120000`, `revision: 10` | Stored `likes = 120000`, `revision = 10`, success recorded | [x] |
+| New format valid | `profile.likes: 121000`, `revision: 11` | Updated to `likes = 121000`, `revision = 11`, success recorded | [x] |
+| Explicit zero | `likes: 0` (or `profile.likes: 0`) | Accepted as valid `0` | [x] |
+| Missing `likes` | Field absent or `null` | Rejected; last valid data preserved; failure recorded | [x] |
+| Negative `likes` | `likes: -5` | Rejected; last valid data preserved; failure recorded | [x] |
+| Non-numeric `likes` | `likes: "120k"` or `""` | Rejected; last valid data preserved; failure recorded | [x] |
+| HTTP 429 / 500 empty | Rate limit or empty 500 body | Last valid data preserved; not counted as success | [x] |
+| Duplicate execution | Concurrent/repeated jobs for same profile | Single profile record; no duplicates | [x] |
+| Out-of-order revision | `revision: 10` arrives after `revision: 11` | `revision: 11` data (`121000`) preserved | [x] |
+| Cadence boundary `> 100k` | `likes = 100001` | Scheduled for 24-hour refresh | [x] |
+| Cadence boundary `= 100k` | `likes = 100000` | Scheduled for 72-hour refresh | [x] |
+| Cadence boundary `< 100k` | `likes = 99999` | Scheduled for 72-hour refresh | [x] |
+| Pending deduplication | Scheduler runs while refresh is already pending | No duplicate job enqueued | [x] |
 
 ---
 

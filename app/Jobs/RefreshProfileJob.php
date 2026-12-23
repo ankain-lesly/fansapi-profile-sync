@@ -5,13 +5,10 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Actions\LegacyBrokenSyncProfileAction;
-use App\Clients\ProfileSource;
+use App\Actions\SyncProfileAction;
 use App\Models\Profile;
-use App\Models\SyncAttempt;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Log;
 
 class RefreshProfileJob implements ShouldQueue
 {
@@ -30,7 +27,7 @@ class RefreshProfileJob implements ShouldQueue
     ) {}
 
     public function handle(
-        ProfileSource $source,
+        SyncProfileAction $syncAction,
         LegacyBrokenSyncProfileAction $legacyAction,
     ): void {
         $profile = Profile::with('account')->find($this->profileId);
@@ -54,34 +51,12 @@ class RefreshProfileJob implements ShouldQueue
             return;
         }
 
-        $startedAt = now();
-        $response = $source->fetch(
-            accountSlug: $profile->account->slug,
-            handle: $profile->handle,
+        $syncAction->execute(
+            profile: $profile,
             fixture: $this->fixture,
+            jobUuid: $jobUuid,
+            attemptNumber: $attemptNumber,
+            enqueuedAt: $this->enqueuedAt,
         );
-
-        SyncAttempt::create([
-            'account_id' => $profile->account_id,
-            'profile_id' => $profile->id,
-            'mode' => $this->mode,
-            'job_uuid' => $jobUuid,
-            'attempt_number' => $attemptNumber,
-            'status' => $response->statusCode === 200 ? 'succeeded' : 'failed',
-            'http_status' => $response->statusCode,
-            'error_code' => $response->statusCode === 200 ? null : 'http_'.$response->statusCode,
-            'enqueued_at' => $this->enqueuedAt !== null ? Carbon::parse($this->enqueuedAt) : null,
-            'started_at' => $startedAt,
-            'finished_at' => now(),
-        ]);
-
-        Log::info('profile.refresh.baseline_executed', [
-            'account' => $profile->account->slug,
-            'profile' => $profile->handle,
-            'job_id' => $jobUuid,
-            'attempt' => $attemptNumber,
-            'mode' => $this->mode,
-            'http_status' => $response->statusCode,
-        ]);
     }
 }
