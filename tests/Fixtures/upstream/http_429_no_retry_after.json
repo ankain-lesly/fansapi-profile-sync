@@ -1,0 +1,9 @@
+{
+    "status": 429,
+    "headers": {
+        "Content-Type": "application/json"
+    },
+    "body": {
+        "error": "rate_limited"
+    }
+}
