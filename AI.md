@@ -5,7 +5,8 @@ This document tracks AI tools used during the FansAPI Laravel 13 profile-sync ta
 ---
 
 ## 1. Tools Used
-- **Antigravity coding assistant**: Task specification analysis, architecture/governance setup (`AGENTS.md`, `.agents/rules/`, `.agents/skills/`, `docs/plan.md`), and phased implementation support.
+- **Cursor AI Editor**: Custom file editor, codebase browsing and configuration setup
+- **Antigravity Code Agent**: Task specification analysis, architecture/governance setup (`AGENTS.md`, `.agents/rules/`, `.agents/skills/`, `docs/plan.md`), and phased implementation support.
 
 ---
 
